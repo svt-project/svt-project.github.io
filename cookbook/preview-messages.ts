@@ -2,7 +2,7 @@ import type { InputDefault, InputGroup, InputKind, TemplateInput } from '@svt-pr
 
 export type ControlInput = Pick<TemplateInput, 'key' | 'label' | 'labelSource' | 'description'> &
   (
-    | { kind: 'text'; default: InputDefault }
+    | { kind: 'text'; default: InputDefault; hasLineBreak: boolean }
     | { kind: 'paint'; default: InputDefault; pickerValue: string | null }
     | { kind: 'image'; artworkLabel: string }
   );

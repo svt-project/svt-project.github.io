@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-svt-version="1.0" viewBox="0 0 720 280" font-family="sans-serif">
+  <metadata xmlns:svt="https://svt-project.github.io/ns/svt" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:RDF>
+      <rdf:Description rdf:about="">
+        <svt:inputs rdf:parseType="Literal">
+          <svt:input key="message" label="Harbor notice">
+            <svt:description>Press Return to start a line. Typing \n keeps both characters.</svt:description>
+          </svt:input>
+        </svt:inputs>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <rect width="720" height="280" fill="#e3e8de"/>
+  <rect x="24" y="24" width="326" height="232" rx="6" fill="#fffbea"/>
+  <rect x="370" y="24" width="326" height="232" rx="6" fill="#153f43"/>
+  <g font-size="15" letter-spacing="3">
+    <text x="48" y="70" fill="#215352">TERMINAL</text>
+    <text x="394" y="70" fill="#c9e5d5">PIER</text>
+  </g>
+  <path d="M48 90h278M394 90h278" stroke="#85a49d"/>
+  <g fill="none" stroke-width="3">
+    <path d="M290 64q6 -7 12 0t12 0t12 0" stroke="#bc5436"/>
+    <path d="M636 64q6 -7 12 0t12 0t12 0" stroke="#ffaf7a"/>
+  </g>
+  <text x="48" y="141" font-size="26" fill="#173b40" style="white-space:pre-wrap;inline-size:278px;line-height:36px" data-svt-text="message">Board at&#10;East Pier</text>
+  <text x="394" y="141" font-family="Georgia,serif" font-size="29" fill="#fffbea" style="white-space:pre-wrap;inline-size:278px;line-height:36px" data-svt-text="message">Board at&#10;East Pier</text>
+</svg>

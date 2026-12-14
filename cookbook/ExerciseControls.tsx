@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { FiRotateCcw } from 'react-icons/fi';
 import type { ControlGroup, ControlInput, PreviewValues } from './preview-messages.ts';
 
@@ -19,11 +19,18 @@ function BindingField({
   onChange: (value: string | undefined) => void;
 }) {
   const fieldId = useId();
+  // Keep the editor stable until reset, even after deleting the last break.
+  const [editingLines, setEditingLines] = useState(false);
+  if (editingLines && value === undefined) setEditingLines(false);
   const helpId = input.description ? fieldId + '-help' : undefined;
   const label =
     input.labelSource === 'key'
       ? input.label.charAt(0).toUpperCase() + input.label.slice(1)
       : input.label;
+  const placeholder =
+    input.kind === 'text' && input.default.state === 'mixed' && value === undefined
+      ? 'Multiple template values'
+      : undefined;
   let field;
   if (input.kind === 'image') {
     field = (
@@ -58,6 +65,24 @@ function BindingField({
         {hasCustomPaint && <option value={value}>{value || 'Empty value'}</option>}
       </select>
     );
+  } else if (
+    input.kind === 'text' &&
+    (editingLines || input.hasLineBreak || /[\r\n]/.test(value ?? ''))
+  ) {
+    // A single-line HTML input would silently strip breaks from existing text.
+    field = (
+      <textarea
+        id={fieldId}
+        aria-describedby={helpId}
+        rows={3}
+        placeholder={placeholder}
+        value={value ?? input.default.raw ?? ''}
+        onChange={(e) => {
+          setEditingLines(true);
+          onChange(e.target.value);
+        }}
+      />
+    );
   } else {
     const picker =
       input.kind === 'paint' &&
@@ -70,11 +95,7 @@ function BindingField({
         id={fieldId}
         aria-describedby={helpId}
         type={picker === null ? 'text' : 'color'}
-        placeholder={
-          input.default.state === 'mixed' && value === undefined
-            ? 'Multiple template values'
-            : undefined
-        }
+        placeholder={placeholder}
         value={value ?? picker ?? input.default.raw ?? ''}
         onChange={(e) => {
           if (value !== undefined || picker !== e.target.value) onChange(e.target.value);

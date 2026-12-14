@@ -58,6 +58,18 @@ async function renderedSvg(recipe: Locator) {
     .evaluate(async (img: HTMLImageElement) => (await fetch(img.src)).text());
 }
 
+async function boundText(recipe: Locator, key: string) {
+  return recipe.locator('.specimen').evaluate(async (img: HTMLImageElement, key) => {
+    const doc = new DOMParser().parseFromString(
+      await (await fetch(img.src)).text(),
+      'image/svg+xml',
+    );
+    return Array.from(doc.querySelectorAll('[data-svt-text]'))
+      .filter((node) => node.getAttribute('data-svt-text') === key)
+      .map((node) => node.textContent);
+  }, key);
+}
+
 async function pixels(recipe: Locator) {
   return recipe.locator('.specimen').evaluate(async (img: HTMLImageElement) => {
     // Isolate the sample from Chromium's scale-dependent cache for the displayed SVG.
@@ -88,7 +100,7 @@ test('all authored previews accept bindings and reset to the downloadable SVG', 
     assert(await recipe.locator('pre .svt-name').count(), id);
     const original = await pixels(recipe);
     let previous = original;
-    for (const field of await recipe.locator('input, select').all()) {
+    for (const field of await recipe.locator('input, textarea, select').all()) {
       await previewChange(recipe, async () => {
         if (await field.evaluate((node) => node.matches('select'))) {
           await field.selectOption({ index: 1 });
@@ -106,6 +118,70 @@ test('all authored previews accept bindings and reset to the downloadable SVG', 
     assert((await pixels(recipe)) === original, `Reset did not restore ${id}`);
     assert.equal(await recipe.locator('.specimen').getAttribute('src'), `recipes/${id}.svg`);
   }
+});
+
+test('one multiline field preserves breaks and literal backslashes on both signs', async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.goto(guide + '#multiline-input');
+  const recipe = page.locator('[data-exercise="multiline-input"]');
+  const field = recipe.locator('textarea');
+  const authored = 'Board at\nEast Pier';
+  assert.equal(await field.inputValue(), authored);
+  assert.equal(await recipe.getByRole('textbox').count(), 1);
+  const signs = () => boundText(recipe, 'message');
+  assert.deepEqual(await signs(), [authored, authored]);
+  assert(await field.evaluate((el) => el.getBoundingClientRect().right <= innerWidth));
+  await previewChange(recipe, () => field.fill('North'));
+  await previewChange(recipe, () => field.press('Enter'));
+  assert.equal(await field.inputValue(), 'North\n');
+  assert.deepEqual(await signs(), ['North\n', 'North\n']);
+  const message = 'North\n\nSouth\\nWest';
+  await previewChange(recipe, () => field.fill(message));
+  assert.deepEqual(await signs(), [message, message]);
+
+  // A source edit should never erase a break from a value already in the form.
+  await recipe.getByRole('button', { name: 'Edit full template' }).click();
+  const original = await readFile('.local/site/cookbook/recipes/multiline-input.svg', 'utf8');
+  const single = original.replaceAll('&#10;', ' ');
+  await previewChange(recipe, () => editSource(recipe, single));
+  assert.equal(await field.inputValue(), message);
+  assert.deepEqual(await signs(), [message, message]);
+  await previewChange(recipe, () => field.fill('North'));
+  assert(await field.evaluate((el) => document.activeElement === el));
+  await field.press('End');
+  await previewChange(recipe, () => field.press('s'));
+  assert.equal(await field.inputValue(), 'Norths');
+  await previewChange(recipe, () => field.fill(''));
+  assert.deepEqual(await signs(), ['', '']);
+  await previewChange(recipe, () => recipe.getByRole('button', { name: 'Reset values' }).click());
+  assert.equal(await recipe.locator('input').inputValue(), 'Board at East Pier');
+  assert.deepEqual(await signs(), ['Board at East Pier', 'Board at East Pier']);
+  await previewChange(recipe, () => editSource(recipe, original));
+  assert.equal(await field.inputValue(), authored);
+  assert.deepEqual(await signs(), [authored, authored]);
+});
+
+test('mixed defaults keep a text area if any target has a line break', async (t) => {
+  const page = await openPage(t);
+  await page.goto(guide + '#multiline-input');
+  const recipe = page.locator('[data-exercise="multiline-input"]');
+  await recipe.getByRole('button', { name: 'Edit full template' }).click();
+  const original = await readFile('.local/site/cookbook/recipes/multiline-input.svg', 'utf8');
+  const mixed = original.replace('Board at&#10;East Pier', 'Board at West Pier');
+  await previewChange(recipe, () => editSource(recipe, mixed));
+  const field = recipe.locator('textarea');
+  const signs = () => boundText(recipe, 'message');
+  const defaults = ['Board at West Pier', 'Board at\nEast Pier'];
+  assert.deepEqual(await signs(), defaults);
+  assert.equal(await field.getAttribute('placeholder'), 'Multiple template values');
+  await previewChange(recipe, () => field.fill('Next\nferry'));
+  assert.deepEqual(await signs(), ['Next\nferry', 'Next\nferry']);
+  await previewChange(recipe, () => field.fill(''));
+  assert.deepEqual(await signs(), ['', '']);
+  assert.equal(await field.getAttribute('placeholder'), null);
+  await previewChange(recipe, () => recipe.getByRole('button', { name: 'Reset values' }).click());
+  assert.deepEqual(await signs(), defaults);
+  assert.equal(await field.getAttribute('placeholder'), 'Multiple template values');
 });
 
 test('the paint picker preserves authored spelling, alpha, context and shared defaults', async (t) => {
@@ -237,17 +313,7 @@ test('one text field can override different ticket numbers and reset to both aut
   await previewChange(recipe, () => editSource(recipe, authored.replace('FM-0824', 'Unassigned')));
   const field = recipe.getByRole('textbox', { name: 'Ticket number', exact: true });
   assert.equal(await field.getAttribute('placeholder'), 'Multiple template values');
-  const numbers = () =>
-    recipe.locator('.specimen').evaluate(async (img: HTMLImageElement) => {
-      const doc = new DOMParser().parseFromString(
-        await (await fetch(img.src)).text(),
-        'image/svg+xml',
-      );
-      return Array.from(
-        doc.querySelectorAll('[data-svt-text="ticket"]'),
-        (node) => node.textContent,
-      );
-    });
+  const numbers = () => boundText(recipe, 'ticket');
   await previewChange(recipe, () => field.fill('FM-0091'));
   assert.deepEqual(await numbers(), ['FM-0091', 'FM-0091']);
   await previewChange(recipe, () => field.fill(''));

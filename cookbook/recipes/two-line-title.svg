@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-svt-version="1.0" viewBox="0 0 720 280" font-family="sans-serif">
+  <rect width="720" height="280" fill="#123e42"/>
+  <rect x="25" y="19" width="670" height="242" rx="8" stroke="#78a69d" fill="none"/>
+  <path d="M80 58H298M422 58H640M80 225H640" stroke="#78a69d"/>
+  <path d="M315 58q9 -9 18 0t18 0t18 0t18 0t18 0" stroke="#efaa76" stroke-width="3" fill="none"/>
+  <text text-anchor="middle" font-family="Georgia,serif" font-size="54" fill="#fff4d7">
+    <tspan x="360" y="128" data-svt-text="first" data-svt-label="First line">North Channel</tspan>
+    <tspan x="360" y="190" data-svt-text="second" data-svt-label="Second line">Ferry Terminal</tspan>
+  </text>
+</svg>
