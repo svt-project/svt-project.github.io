@@ -525,12 +525,29 @@ test('contents match the full heading hierarchy before and after hydration', asy
 test('recipe notes open in place and link to the appendix without JavaScript', async (t) => {
   const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
   await page.goto(guide + '#multiline-input');
-  for (const { id, footnote } of groups.flatMap((group) => group.exercises)) {
-    if (!footnote) continue;
+  const expectedNotes = {
+    'text-anchor': /fallback font/,
+    'two-line-title': /font size/,
+    'multiline-input': /signs/,
+    'align-image': /crops/,
+    'organize-form-fields': /saved or optimized/,
+  };
+  for (const [id, label] of Object.entries(expectedNotes)) {
     const note = page.locator(`[data-exercise="${id}"] details.recipe-note`);
-    await note.locator('summary').click();
-    assert(await note.evaluate((el) => el.hasAttribute('open') && el.scrollWidth <= el.clientWidth));
+    await note.locator('summary').filter({ hasText: label }).click();
+    assert(await note.evaluate((el) => el.hasAttribute('open')), id);
   }
+  // Font metrics vary across platforms. Exercise larger text even on a compact system font.
+  for (const size of ['', '20px']) {
+    const overflow = await page.evaluate((fontSize) => {
+      document.documentElement.style.fontSize = fontSize;
+      return Array.from(document.querySelectorAll('details.recipe-note[open]'))
+        .filter((note) => note.scrollWidth > note.clientWidth)
+        .map((note) => note.closest('article')?.getAttribute('data-exercise'));
+    }, size);
+    assert.deepEqual(overflow, [], `Overflow with ${size || 'default'} text`);
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
   await page.locator('[data-exercise="multiline-input"] a[href="#newline-handling"]').click();
   assert.equal(await page.locator(':target').getAttribute('id'), 'newline-handling');
   const appendix = page.locator('section[aria-labelledby="renderer-notes"]');

@@ -114,6 +114,7 @@ article:not([data-exercise]) pre { border-radius: 6px; margin-bottom: 1em; }
 @container (max-width: 26rem) {
   .recipe-note { padding-inline: 10px; }
   .recipe-note table { font-size: .84rem; overflow-wrap: normal; }
+  .recipe-note tbody th { overflow-wrap: anywhere; }
   .recipe-note :is(th, td) { padding-inline: .25em; }
   article:not([data-exercise]) pre { padding: 12px; }
 }
