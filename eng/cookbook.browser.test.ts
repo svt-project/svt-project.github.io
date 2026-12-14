@@ -496,6 +496,50 @@ test('copying a nested excerpt retains the downloaded template’s indentation',
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected[0]);
 });
 
+test('contents match the full heading hierarchy before and after hydration', async (t) => {
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await openPage(t, { javaScriptEnabled });
+    await page.goto(guide + '#renderer-notes');
+    if (javaScriptEnabled) await page.locator('#renderer-notes button').waitFor();
+    const headings = await page.locator('main :is(h2, h3)').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        href: '#' + node.id,
+        title: node.textContent?.trim(),
+        nested: node.localName === 'h3',
+      })),
+    );
+    const links = await page.locator('nav[aria-label="Guide contents"] a').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        href: node.getAttribute('href'),
+        title: node.textContent?.trim(),
+        nested: !!node.closest('ul'),
+      })),
+    );
+    assert.deepEqual(links, headings);
+    assert.equal(new Set(headings.map(({ href }) => href)).size, headings.length);
+    assert.equal(await page.locator('#renderer-notes').textContent(), 'Appendix');
+    assert.equal(await page.locator('#newline-handling').count(), 1);
+  }
+});
+
+test('recipe notes open in place and link to the appendix without JavaScript', async (t) => {
+  const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
+  await page.goto(guide + '#multiline-input');
+  for (const { id, footnote } of groups.flatMap((group) => group.exercises)) {
+    if (!footnote) continue;
+    const note = page.locator(`[data-exercise="${id}"] details.recipe-note`);
+    await note.locator('summary').click();
+    assert(await note.evaluate((el) => el.hasAttribute('open') && el.scrollWidth <= el.clientWidth));
+  }
+  await page.locator('[data-exercise="multiline-input"] a[href="#newline-handling"]').click();
+  assert.equal(await page.locator(':target').getAttribute('id'), 'newline-handling');
+  const appendix = page.locator('section[aria-labelledby="renderer-notes"]');
+  assert.equal(await appendix.locator('a[href^="#"]').count(), 0);
+  assert(await appendix.locator('table, pre').evaluateAll((blocks) =>
+    blocks.every((block) => block.scrollWidth <= block.clientWidth),
+  ));
+});
+
 test('mobile deep links expose the exercise heading with JavaScript disabled', async (t) => {
   const page = await openPage(t, {
     viewport: { width: 390, height: 844 },

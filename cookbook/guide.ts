@@ -15,6 +15,7 @@ export const groups: readonly RecipeGroup[] = [
       },
       {
         id: 'text-anchor',
+        footnote: 'fontFallback',
         title: 'Keep changing text centered',
         alt: 'Cream archive label with a place name centered between two registration marks.',
         note: '`text-anchor="middle"` keeps a name centered as its length changes.',
@@ -42,6 +43,7 @@ export const groups: readonly RecipeGroup[] = [
       },
       {
         id: 'two-line-title',
+        footnote: 'proportionalSizing',
         title: 'Keep letter proportions across two lines',
         alt: 'A dark green terminal sign with North Channel centered above Ferry Terminal.',
         note: 'Two positioned `<tspan>` elements let you choose the break and keep natural letter widths.',
@@ -51,11 +53,12 @@ export const groups: readonly RecipeGroup[] = [
       },
       {
         id: 'multiline-input',
+        footnote: 'lineBreaks',
         title: 'Update two signs from one multiline field',
         alt: 'A cream terminal sign and a dark green pier sign both read Board at East Pier.',
         note: 'Both signs share the `message` key. Each SVG default contains a line feed written as `&#10;`.',
         lesson:
-          'Replace the break with a typed `\\n` and compare the signs. Press Return to restore a real break. Firefox drew two lines in our test. Chromium and WebKit drew one, even with `white-space:pre-wrap`. See “Newline handling and escaping” for the browser comparison.',
+          'Replace the break with a typed `\\n` and compare the signs. Press Return to restore a real break. Both signs receive the same text, but a viewer may display it on one line.',
         excerpt: ['metadata', { attribute: 'data-svt-text' }],
       },
       {
@@ -91,6 +94,7 @@ export const groups: readonly RecipeGroup[] = [
       },
       {
         id: 'align-image',
+        footnote: 'cropComparison',
         title: 'Keep one corner visible when cropping an image',
         alt: 'Three square frames show the top-left crop, bottom-right crop, and stretched whole illustration.',
         note: 'Corner alignment chooses which edge survives a crop. `none` stretches the whole image into the frame.',
@@ -217,6 +221,7 @@ export const groups: readonly RecipeGroup[] = [
       },
       {
         id: 'organize-form-fields',
+        footnote: 'editorExport',
         title: 'Group fields and set their order',
         alt: 'A harbor pass with a passenger name and destination on a colored panel.',
         note: '`<svt:group>` puts related fields together, and `order` sets their sequence in the form.',
