@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react';
+import type { recipeNotes } from './RecipeNotes.tsx';
+
 interface ExerciseCopy {
   readonly id: string;
   readonly title: string;
   readonly alt: string;
   readonly note: string;
   readonly lesson: string;
+  readonly footnote?: keyof typeof recipeNotes;
 }
 
 export type ExcerptSelector =
@@ -29,3 +33,10 @@ interface Group<T> {
 
 export type RecipeGroup = Group<Recipe>;
 export type GuideGroup = Group<Exercise>;
+
+export interface GuideSection {
+  readonly id: string;
+  readonly title: string;
+  readonly intro?: ReactNode;
+  readonly entries: readonly (Exercise | { id: string; title: string; content: ReactNode })[];
+}

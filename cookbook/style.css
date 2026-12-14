@@ -66,10 +66,10 @@ pre { background: #eaf0e9; padding: 16px 18px; }
   aside { position: static; }
 }
 
-.source pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+article pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .source [data-source-layout]::before { content: attr(data-source-layout); white-space: pre; }
 .source .source-outer-indent { font-size: 0; }
-.source code { overflow-wrap: inherit; }
+article pre code { overflow-wrap: inherit; }
 
 .tok-typeName { color: #294d78; }
 .tok-propertyName { color: #74522d; }
@@ -101,8 +101,23 @@ article { container-type: inline-size; }
   }
 }
 
-.renderer-notes { max-width: 70ch; }
-.renderer-notes table { width: 100%; margin-bottom: 1em; overflow-wrap: anywhere; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.renderer-notes caption { text-align: left; margin-bottom: .5em; }
-.renderer-notes th, .renderer-notes td { text-align: start; padding: .4em; border-bottom: 1px solid var(--line); }
-.renderer-notes li + li { margin-top: .5em; }
+main section > p { max-width: 70ch; }
+article:not([data-exercise]) { max-width: 70ch; padding-bottom: 12px; }
+article:not([data-exercise]) pre { border-radius: 6px; margin-bottom: 1em; }
+.recipe-note { margin: 0 0 18px; border-inline-start: 3px solid var(--jade); padding: 0 16px; background: #f0f4ee; }
+.recipe-note summary { color: var(--jade); font-weight: 650; cursor: pointer; padding: 11px 0; }
+.recipe-note[open] { padding-bottom: 14px; }
+.recipe-note :is(p, ol) { max-width: 68ch; }
+.recipe-note ol { padding-inline-start: 1.3em; }
+.recipe-note li + li { margin-top: .5em; }
+.recipe-note > :last-child { margin-bottom: 0; }
+@container (max-width: 26rem) {
+  .recipe-note { padding-inline: 10px; }
+  .recipe-note table { font-size: .84rem; overflow-wrap: normal; }
+  .recipe-note tbody th { overflow-wrap: anywhere; }
+  .recipe-note :is(th, td) { padding-inline: .25em; }
+  article:not([data-exercise]) pre { padding: 12px; }
+}
+article table { max-width: 70ch; width: 100%; margin-bottom: 1em; overflow-wrap: anywhere; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+article caption { text-align: left; margin-bottom: .5em; }
+article th, article td { text-align: start; padding: .4em; border-bottom: 1px solid var(--line); }

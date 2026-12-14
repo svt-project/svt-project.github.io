@@ -1,8 +1,8 @@
-import type { GuideGroup } from './guide-model.ts';
+import type { GuideSection } from './guide-model.ts';
 import { FiLink } from 'react-icons/fi';
 import { useEffect, useRef, useState } from 'react';
 
-export function GuideContents({ groups }: { groups: readonly GuideGroup[] }) {
+export function GuideContents({ sections }: { sections: readonly GuideSection[] }) {
   const details = useRef<HTMLDetailsElement>(null);
   const [hash, setHash] = useState('');
   useEffect(() => {
@@ -42,19 +42,18 @@ export function GuideContents({ groups }: { groups: readonly GuideGroup[] }) {
       <details ref={details}>
         <summary>Contents</summary>
         <nav aria-label="Guide contents">
-          {link('overview', 'Overview', 'group-link')}
-          {groups.map(({ name, exercises }) => (
-            <div key={name}>
-              {link(name.toLowerCase(), name, 'group-link')}
-              <ul>
-                {exercises.map(({ id, title }: { id: string; title: string }) => (
-                  <li key={id}>{link(id, title)}</li>
-                ))}
-              </ul>
+          {sections.map(({ id, title, entries }) => (
+            <div key={id}>
+              {link(id, title, 'group-link')}
+              {entries.length > 0 && (
+                <ul>
+                  {entries.map((entry) => (
+                    <li key={entry.id}>{link(entry.id, entry.title)}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           ))}
-          {link('renderer-notes', 'Checking a template', 'group-link')}
-          <ul><li>{link('newline-handling', 'Newline handling and escaping')}</li></ul>
         </nav>
       </details>
     </aside>

@@ -496,6 +496,67 @@ test('copying a nested excerpt retains the downloaded template’s indentation',
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected[0]);
 });
 
+test('contents match the full heading hierarchy before and after hydration', async (t) => {
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await openPage(t, { javaScriptEnabled });
+    await page.goto(guide + '#renderer-notes');
+    if (javaScriptEnabled) await page.locator('#renderer-notes button').waitFor();
+    const headings = await page.locator('main :is(h2, h3)').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        href: '#' + node.id,
+        title: node.textContent?.trim(),
+        nested: node.localName === 'h3',
+      })),
+    );
+    const links = await page.locator('nav[aria-label="Guide contents"] a').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        href: node.getAttribute('href'),
+        title: node.textContent?.trim(),
+        nested: !!node.closest('ul'),
+      })),
+    );
+    assert.deepEqual(links, headings);
+    assert.equal(new Set(headings.map(({ href }) => href)).size, headings.length);
+    assert.equal(await page.locator('#renderer-notes').textContent(), 'Appendix');
+    assert.equal(await page.locator('#newline-handling').count(), 1);
+  }
+});
+
+test('recipe notes open in place and link to the appendix without JavaScript', async (t) => {
+  const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
+  await page.goto(guide + '#multiline-input');
+  const expectedNotes = {
+    'text-anchor': /fallback font/,
+    'two-line-title': /font size/,
+    'multiline-input': /signs/,
+    'align-image': /crops/,
+    'organize-form-fields': /saved or optimized/,
+  };
+  for (const [id, label] of Object.entries(expectedNotes)) {
+    const note = page.locator(`[data-exercise="${id}"] details.recipe-note`);
+    await note.locator('summary').filter({ hasText: label }).click();
+    assert(await note.evaluate((el) => el.hasAttribute('open')), id);
+  }
+  // Font metrics vary across platforms. Exercise larger text even on a compact system font.
+  for (const size of ['', '20px']) {
+    const overflow = await page.evaluate((fontSize) => {
+      document.documentElement.style.fontSize = fontSize;
+      return Array.from(document.querySelectorAll('details.recipe-note[open]'))
+        .filter((note) => note.scrollWidth > note.clientWidth)
+        .map((note) => note.closest('article')?.getAttribute('data-exercise'));
+    }, size);
+    assert.deepEqual(overflow, [], `Overflow with ${size || 'default'} text`);
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+  await page.locator('[data-exercise="multiline-input"] a[href="#newline-handling"]').click();
+  assert.equal(await page.locator(':target').getAttribute('id'), 'newline-handling');
+  const appendix = page.locator('section[aria-labelledby="renderer-notes"]');
+  assert.equal(await appendix.locator('a[href^="#"]').count(), 0);
+  assert(await appendix.locator('table, pre').evaluateAll((blocks) =>
+    blocks.every((block) => block.scrollWidth <= block.clientWidth),
+  ));
+});
+
 test('mobile deep links expose the exercise heading with JavaScript disabled', async (t) => {
   const page = await openPage(t, {
     viewport: { width: 390, height: 844 },

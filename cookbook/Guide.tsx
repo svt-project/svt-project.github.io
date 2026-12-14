@@ -1,7 +1,8 @@
-import type { Exercise, GuideGroup } from './guide-model.ts';
+import type { Exercise, GuideGroup, GuideSection } from './guide-model.ts';
 import { useState, useEffect } from 'react';
 import { GuideContents, LinkedHeading } from './GuideNavigation.tsx';
-import { RendererNotes } from './RendererNotes.tsx';
+import { appendix } from './Appendix.tsx';
+import { recipeNotes } from './RecipeNotes.tsx';
 import { LivePreview } from './LivePreview.tsx';
 
 function SourceExcerpt({ id, snippet }: Pick<Exercise, 'id' | 'snippet'>) {
@@ -43,15 +44,21 @@ function RecipeParagraph({ children, className }: { children: string; className?
 }
 
 function GuideExercise({ exercise, worker }: { exercise: Exercise; worker: Worker | null }) {
-  const { id, title, note, lesson, snippet } = exercise;
+  const { id, note, lesson, snippet, footnote } = exercise;
+  const extra = footnote && recipeNotes[footnote];
   return (
-    <article data-exercise={id}>
-      <LinkedHeading as="h3" id={id} title={title} interactive={!!worker} />
+    <>
       <RecipeParagraph>{note}</RecipeParagraph>
       <LivePreview exercise={exercise} worker={worker} />
       <RecipeParagraph className="lesson">{lesson}</RecipeParagraph>
+      {extra && (
+        <details className="recipe-note">
+          <summary>{extra.title}</summary>
+          {extra.content}
+        </details>
+      )}
       <SourceExcerpt id={id} snippet={snippet} />
-    </article>
+    </>
   );
 }
 
@@ -62,32 +69,50 @@ export function Guide({ groups }: { groups: readonly GuideGroup[] }) {
     setWorker(instance);
     return () => instance.terminate();
   }, []);
-  return (
-    <div className="layout wrap">
-      <GuideContents groups={groups} />
-      <main id="main">
-        <h1>Authoring Guide</h1>
-        <section aria-labelledby="overview">
-          <LinkedHeading as="h2" id="overview" title="Overview" interactive={!!worker} />
+  const sections: GuideSection[] = [
+    {
+      id: 'overview',
+      title: 'Overview',
+      intro: (
+        <>
           <p className="intro">
             SVT makes text, colors, and images editable through named inputs. This guide shows how to
             pair those inputs with built-in SVG features so labels stay centered as they grow and
             replacement images fit their frames.
           </p>
-        </section>
-        <noscript>
-          Enable JavaScript to edit the live specimens. Each template and its authored preview are
-          available below.
-        </noscript>
-        {groups.map(({ name, exercises }) => (
-          <section key={name}>
-            <LinkedHeading as="h2" id={name.toLowerCase()} title={name} interactive={!!worker} />
-            {exercises.map((exercise) => (
-              <GuideExercise key={exercise.id} exercise={exercise} worker={worker} />
+          <noscript>
+            Enable JavaScript to edit the live specimens. Each template and its authored preview are
+            available below.
+          </noscript>
+        </>
+      ),
+      entries: [],
+    },
+    ...groups.map(({ name, exercises }) => ({
+      id: name.toLowerCase(),
+      title: name,
+      entries: exercises,
+    })),
+    appendix,
+  ];
+
+  return (
+    <div className="layout wrap">
+      <GuideContents sections={sections} />
+      <main id="main">
+        <h1>Authoring Guide</h1>
+        {sections.map(({ id, title, intro, entries }) => (
+          <section key={id} aria-labelledby={id}>
+            <LinkedHeading as="h2" id={id} title={title} interactive={!!worker} />
+            {intro}
+            {entries.map((entry) => (
+              <article key={entry.id} data-exercise={'snippet' in entry ? entry.id : undefined}>
+                <LinkedHeading as="h3" id={entry.id} title={entry.title} interactive={!!worker} />
+                {'content' in entry ? entry.content : <GuideExercise exercise={entry} worker={worker} />}
+              </article>
             ))}
           </section>
         ))}
-        <RendererNotes interactive={!!worker} />
       </main>
     </div>
   );
