@@ -54,6 +54,7 @@ export function GuideContents({ groups }: { groups: readonly GuideGroup[] }) {
             </div>
           ))}
           {link('renderer-notes', 'Checking a template', 'group-link')}
+          <ul><li>{link('newline-handling', 'Newline handling and escaping')}</li></ul>
         </nav>
       </details>
     </aside>

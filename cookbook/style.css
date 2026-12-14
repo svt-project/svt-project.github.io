@@ -30,15 +30,16 @@ article > p code { padding: .08em .3em; border-radius: 3px; background: #e5ebe3;
 form, .source > div { display: flex; align-items: end; gap: 16px; padding: 15px 18px; flex-wrap: wrap; }
 form[inert] { opacity: .65; }
 form[hidden] { display: none; }
-form .binding-field { display: grid; gap: 5px; min-width: 0; max-width: 100%; }
+form .binding-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; max-width: 100%; }
 form label { font-weight: 600; font-size: .85rem; }
 form fieldset { width: 100%; min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 4px; padding: 12px; }
 form legend { padding: 0 6px; font-weight: 650; }
 .group-fields { display: flex; align-items: start; flex-wrap: wrap; gap: 12px 18px; }
 .field-help { max-width: 44ch; margin: 0; font-size: .84rem; font-weight: normal; color: var(--muted); white-space: pre-line; }
 fieldset > .field-help { margin-bottom: 12px; }
-input, select, button { font: inherit; color: inherit; }
-input, select, form button { border: 1px solid #a9b9ac; background: white; border-radius: 4px; min-height: 40px; padding: 5px 10px; max-width: 100%; }
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea, select, form button { border: 1px solid #a9b9ac; background: white; border-radius: 4px; min-height: 40px; padding: 5px 10px; max-width: 100%; }
+textarea { width: 38ch; min-width: 0; resize: vertical; }
 input[type=color] { width: 6rem; }
 .form-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 .form-actions button { cursor: pointer; }
@@ -101,7 +102,7 @@ article { container-type: inline-size; }
 }
 
 .renderer-notes { max-width: 70ch; }
-.renderer-notes table { width: 100%; overflow-wrap: anywhere; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.renderer-notes table { width: 100%; margin-bottom: 1em; overflow-wrap: anywhere; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .renderer-notes caption { text-align: left; margin-bottom: .5em; }
 .renderer-notes th, .renderer-notes td { text-align: start; padding: .4em; border-bottom: 1px solid var(--line); }
 .renderer-notes li + li { margin-top: .5em; }

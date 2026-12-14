@@ -41,6 +41,24 @@ export const groups: readonly RecipeGroup[] = [
         excerpt: [{ attribute: 'data-svt-text' }],
       },
       {
+        id: 'two-line-title',
+        title: 'Keep letter proportions across two lines',
+        alt: 'A dark green terminal sign with North Channel centered above Ferry Terminal.',
+        note: 'Two positioned `<tspan>` elements let you choose the break and keep natural letter widths.',
+        lesson:
+          'Try “Bay” on the first line and “Passenger Terminal” on the second. Each line starts at its own `x` and `y`, and `text-anchor="middle"` centers it. Leaving out `textLength` preserves the font’s proportions. If a name runs past the frame, move a word to the other line or lower the shared `font-size` in the template editor.',
+        excerpt: [{ element: 'text', child: 'tspan' }],
+      },
+      {
+        id: 'multiline-input',
+        title: 'Update two signs from one multiline field',
+        alt: 'A cream terminal sign and a dark green pier sign both read Board at East Pier.',
+        note: 'Both signs share the `message` key. Each SVG default contains a line feed written as `&#10;`.',
+        lesson:
+          'Replace the break with a typed `\\n` and compare the signs. Press Return to restore a real break. Firefox drew two lines in our test. Chromium and WebKit drew one, even with `white-space:pre-wrap`. See “Newline handling and escaping” for the browser comparison.',
+        excerpt: ['metadata', { attribute: 'data-svt-text' }],
+      },
+      {
         id: 'text-on-a-curve',
         title: 'Set editable text along a curve',
         alt: 'A port name arcs over a sailboat seal.',
