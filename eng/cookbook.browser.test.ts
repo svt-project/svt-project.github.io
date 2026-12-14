@@ -161,6 +161,29 @@ test('one multiline field preserves breaks and literal backslashes on both signs
   assert.deepEqual(await signs(), [authored, authored]);
 });
 
+test('mixed defaults keep a text area if any target has a line break', async (t) => {
+  const page = await openPage(t);
+  await page.goto(guide + '#multiline-input');
+  const recipe = page.locator('[data-exercise="multiline-input"]');
+  await recipe.getByRole('button', { name: 'Edit full template' }).click();
+  const original = await readFile('.local/site/cookbook/recipes/multiline-input.svg', 'utf8');
+  const mixed = original.replace('Board at&#10;East Pier', 'Board at West Pier');
+  await previewChange(recipe, () => editSource(recipe, mixed));
+  const field = recipe.locator('textarea');
+  const signs = () => boundText(recipe, 'message');
+  const defaults = ['Board at West Pier', 'Board at\nEast Pier'];
+  assert.deepEqual(await signs(), defaults);
+  assert.equal(await field.getAttribute('placeholder'), 'Multiple template values');
+  await previewChange(recipe, () => field.fill('Next\nferry'));
+  assert.deepEqual(await signs(), ['Next\nferry', 'Next\nferry']);
+  await previewChange(recipe, () => field.fill(''));
+  assert.deepEqual(await signs(), ['', '']);
+  assert.equal(await field.getAttribute('placeholder'), null);
+  await previewChange(recipe, () => recipe.getByRole('button', { name: 'Reset values' }).click());
+  assert.deepEqual(await signs(), defaults);
+  assert.equal(await field.getAttribute('placeholder'), 'Multiple template values');
+});
+
 test('the paint picker preserves authored spelling, alpha, context and shared defaults', async (t) => {
   const page = await openPage(t);
   await page.goto(guide + '#change-fill');

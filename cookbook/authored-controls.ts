@@ -35,7 +35,11 @@ function controlInput(input: TemplateInput): ControlInput {
   const { key, label, labelSource, description } = input;
   const field = { key, label, labelSource, description };
   if (input.kind === 'image') return { ...field, kind: 'image', artworkLabel: artworkLabel(input) };
-  if (input.kind === 'text') return { ...field, kind: 'text', default: input.default };
+  if (input.kind === 'text') {
+    // A mixed default has no single raw value. Inspect each target before choosing the editor.
+    const hasLineBreak = input.targets.some((target) => /[\r\n]/.test(target.default.raw ?? ''));
+    return { ...field, kind: 'text', default: input.default, hasLineBreak };
+  }
   // Common is a raw-value guarantee. Different spellings remain mixed even if their swatches match.
   const target = input.targets[0];
   const paint = target && input.default.state === 'common' ? interpretPaint(target) : null;

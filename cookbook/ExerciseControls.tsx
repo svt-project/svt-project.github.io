@@ -27,6 +27,10 @@ function BindingField({
     input.labelSource === 'key'
       ? input.label.charAt(0).toUpperCase() + input.label.slice(1)
       : input.label;
+  const placeholder =
+    input.kind === 'text' && input.default.state === 'mixed' && value === undefined
+      ? 'Multiple template values'
+      : undefined;
   let field;
   if (input.kind === 'image') {
     field = (
@@ -63,7 +67,7 @@ function BindingField({
     );
   } else if (
     input.kind === 'text' &&
-    (editingLines || /[\r\n]/.test(input.default.raw ?? '') || /[\r\n]/.test(value ?? ''))
+    (editingLines || input.hasLineBreak || /[\r\n]/.test(value ?? ''))
   ) {
     // A single-line HTML input would silently strip breaks from existing text.
     field = (
@@ -71,7 +75,7 @@ function BindingField({
         id={fieldId}
         aria-describedby={helpId}
         rows={3}
-        placeholder={input.default.state === 'mixed' ? 'Multiple template values' : undefined}
+        placeholder={placeholder}
         value={value ?? input.default.raw ?? ''}
         onChange={(e) => {
           setEditingLines(true);
@@ -91,11 +95,7 @@ function BindingField({
         id={fieldId}
         aria-describedby={helpId}
         type={picker === null ? 'text' : 'color'}
-        placeholder={
-          input.default.state === 'mixed' && value === undefined
-            ? 'Multiple template values'
-            : undefined
-        }
+        placeholder={placeholder}
         value={value ?? picker ?? input.default.raw ?? ''}
         onChange={(e) => {
           if (value !== undefined || picker !== e.target.value) onChange(e.target.value);
