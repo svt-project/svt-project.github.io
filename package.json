@@ -10,22 +10,22 @@
     "test:cookbook": "npm run build:cookbook && node --test eng/prepare-source.test.ts eng/cookbook.browser.test.ts"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
-    "playwright": "1.65.1",
-    "typescript": "7.0.2"
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-xml": "6.1.0",
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.0",
+    "@codemirror/view": "6.44.3",
     "@lezer/common": "1.5.7",
     "@lezer/highlight": "1.2.5",
-    "@lezer/xml": "1.0.6",
+    "@lezer/xml": "1.0.7",
     "@svt-project/svt-js": "1.0.0-rc.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
